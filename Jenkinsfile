@@ -115,6 +115,37 @@ pipeline {
                 }
             }
         }
+
+        stage('5. Functional Testing') {
+            environment { DOCKERHUB = credentials('dockerhub') }
+            steps {
+                sh '''
+                    # Remove anything left over from an earlier run
+                    docker rm -f test-mongo test-user test-menu test-order test-frontend test-selenium 2>/dev/null || true
+                    docker network rm restaurant-test 2>/dev/null || true
+                    rm -rf functional-tests/reports functional-tests/screenshots
+
+                    # Start a temporary copy of the whole app
+                    docker network create restaurant-test
+                    docker run -d --name test-mongo --network restaurant-test mongo:7
+                    docker run -d --name test-user --network restaurant-test --network-alias user-service -e MONGO_URI=mongodb://test-mongo:27017/user_db -e JWT_SECRET=functional-test -e ADMIN_EMAIL=admin@test.local -e ADMIN_PASSWORD=admin123 $DOCKERHUB_USR/restaurant-user-service:$VERSION
+                    docker run -d --name test-menu --network restaurant-test --network-alias menu-service -e MONGO_URI=mongodb://test-mongo:27017/menu_db -e JWT_SECRET=functional-test -e USER_SERVICE_URL=http://user-service:5001 $DOCKERHUB_USR/restaurant-menu-service:$VERSION
+                    docker run -d --name test-order --network restaurant-test --network-alias order-service -e MONGO_URI=mongodb://test-mongo:27017/order_db -e JWT_SECRET=functional-test -e USER_SERVICE_URL=http://user-service:5001 -e MENU_SERVICE_URL=http://menu-service:5002 $DOCKERHUB_USR/restaurant-order-service:$VERSION
+                    docker run -d --name test-frontend --network restaurant-test --network-alias frontend $DOCKERHUB_USR/restaurant-frontend:$VERSION
+                    docker run -d --name test-selenium --network restaurant-test --network-alias selenium --shm-size=2g selenium/standalone-chrome
+
+                    # Run the Selenium tests
+                    docker run --rm --network restaurant-test -v "$WORKSPACE/functional-tests:/tests" -w /tests -e APP_URL=http://frontend:8080 -e SELENIUM_URL=http://selenium:4444 -e ADMIN_EMAIL=admin@test.local -e ADMIN_PASSWORD=admin123 python:3.12-slim sh -c "pip install -q -r requirements.txt && pytest -v --junitxml=reports/junit.xml --html=reports/report.html --self-contained-html; status=\\$?; chown -R $(id -u):$(id -g) /tests; exit \\$status"
+                '''
+            }
+            post {
+                always {
+                    junit testResults: 'functional-tests/reports/junit.xml', allowEmptyResults: true
+                    archiveArtifacts artifacts: 'functional-tests/reports/report.html, functional-tests/screenshots/*.png', allowEmptyArchive: true
+                    sh 'docker rm -f test-mongo test-user test-menu test-order test-frontend test-selenium || true; docker network rm restaurant-test || true'
+                }
+            }
+        }
     }
 
     post {
