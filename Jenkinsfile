@@ -59,6 +59,32 @@ pipeline {
                 }
             }
         }
+
+        stage('3. Unit Testing') {
+            agent {
+                docker {
+                    image 'node:22-alpine'
+                    reuseNode true
+                }
+            }
+            stages {
+                stage('Test user-service') {
+                    steps { dir('services/user-service') { sh 'npm test' } }
+                }
+                stage('Test menu-service') {
+                    steps { dir('services/menu-service') { sh 'npm test' } }
+                }
+                stage('Test order-service') {
+                    steps { dir('services/order-service') { sh 'npm test' } }
+                }
+                stage('Test frontend') {
+                    steps { dir('frontend') { sh 'npm test' } }
+                }
+            }
+            post {
+                always { junit 'services/*/reports/junit.xml, frontend/reports/junit.xml' }
+            }
+        }
     }
 
     post {
