@@ -146,6 +146,25 @@ pipeline {
                 }
             }
         }
+
+        stage('6. Kubernetes Deployment') {
+            steps {
+                sh '''
+                    # Apply every manifest, putting this build's version in place of IMAGE_TAG
+                    for f in k8s/*.yaml; do
+                        sed "s/IMAGE_TAG/$VERSION/g" "$f" | kubectl apply -f -
+                    done
+
+                    # Wait until every service is running
+                    for d in mongodb user-service menu-service order-service frontend; do
+                        kubectl -n restaurant rollout status deployment/$d --timeout=300s
+                    done
+
+                    kubectl get pv
+                    kubectl -n restaurant get deployments,pods,services,pvc,hpa -o wide
+                '''
+            }
+        }
     }
 
     post {
