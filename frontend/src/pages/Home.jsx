@@ -12,7 +12,8 @@ export default function Home() {
       <div className="cloth-inner">
         <div className="cloth-text">
           <p className="urdu" lang="ur" dir="rtl">دسترخوان</p>
-          <h1>The table is laid. Take what you like.</h1>
+          <h1>The table is laid. Order in two minutes.</h1>
+          {/*<h1>The table is laid. Take what you like.</h1> */}
           <p>
             A dastarkhwan is the cloth a family spreads before a meal. Ours has biryani next to
             dumplings next to cake. Pick a plate and we will bring it to your door.
