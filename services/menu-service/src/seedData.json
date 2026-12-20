@@ -1,0 +1,25 @@
+{
+  "categories": [
+    { "name": "Desi", "image": "desi.jpg", "description": "Biryani, curries and fresh roti" },
+    { "name": "Fast food", "image": "fastfood.jpg", "description": "Burgers, fries and loaded hot dogs" },
+    { "name": "Chinese", "image": "chinese.jpg", "description": "Noodles, rice bowls and dumplings" },
+    { "name": "Bakery", "image": "bakery.jpg", "description": "Croissants and pastries" },
+    { "name": "Desserts", "image": "desserts.jpg", "description": "Cakes and cupcakes" },
+    { "name": "Drinks", "image": "drinks.jpg", "description": "Cold drinks with fresh citrus" }
+  ],
+  "dishes": [
+    { "name": "Mutton biryani", "category": "Desi", "price": 650, "image": "biryani.jpg", "description": "Long-grain rice layered with slow-cooked mutton, boiled egg and mint." },
+    { "name": "Desi platter", "category": "Desi", "price": 1450, "image": "desi.jpg", "description": "Samosas, chana, chicken curry, rice and roti. Enough for two." },
+    { "name": "Sizzling beef fajita", "category": "Fast food", "price": 1250, "image": "fajita.jpg", "description": "Beef strips with three kinds of pepper, brought on a hot iron pan with tortillas." },
+    { "name": "French fries", "category": "Fast food", "price": 280, "image": "fries.jpg", "description": "Crisp, salted and served hot." },
+    { "name": "Burger and hot dog platter", "category": "Fast food", "price": 1850, "image": "fastfood.jpg", "description": "Burgers, loaded hot dogs, wedges and nuggets for the whole table." },
+    { "name": "Sesame tofu bowl", "category": "Chinese", "price": 780, "image": "tofu.jpg", "description": "Glazed tofu with broccoli and sesame over steamed rice." },
+    { "name": "Chinese sharing table", "category": "Chinese", "price": 2600, "image": "chinese.jpg", "description": "Fried rice, noodles, dumplings and spring rolls for four." },
+    { "name": "Butter croissants", "category": "Bakery", "price": 420, "image": "croissant.jpg", "description": "Four croissants: two plain, one chocolate and one lemon." },
+    { "name": "Bakery box", "category": "Bakery", "price": 950, "image": "bakery.jpg", "description": "A mixed box of pastries, cookies and filled rolls." },
+    { "name": "Chocolate layer pastry", "category": "Desserts", "price": 350, "image": "pastry.jpg", "description": "Chocolate sponge and cream, finished with dark glaze." },
+    { "name": "Cupcake selection", "category": "Desserts", "price": 890, "image": "desserts.jpg", "description": "Six cupcakes in strawberry, chocolate and raspberry." },
+    { "name": "Mint margarita", "category": "Drinks", "price": 320, "image": "margarita.jpg", "description": "Lime, mint and crushed ice with a salted rim. No alcohol." },
+    { "name": "Citrus coolers", "category": "Drinks", "price": 980, "image": "drinks.jpg", "description": "Four iced coolers with lemon, orange and berries. No alcohol." }
+  ]
+}
