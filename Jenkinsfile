@@ -3,6 +3,7 @@ pipeline {
 
     options { skipDefaultCheckout(true) }
     triggers { githubPush() }
+    environment { VERSION = "1.0.${env.BUILD_NUMBER}" }
 
     stages {
         stage('1. Code Fetch') {
@@ -83,6 +84,35 @@ pipeline {
             }
             post {
                 always { junit 'services/*/reports/junit.xml, frontend/reports/junit.xml' }
+            }
+        }
+
+        stage('4. Docker Images') {
+            environment { DOCKERHUB = credentials('dockerhub') }
+            stages {
+                stage('Build images') {
+                    steps {
+                        sh '''
+                            for s in user-service menu-service order-service; do
+                                docker build --build-arg APP_VERSION=$VERSION -t $DOCKERHUB_USR/restaurant-$s:$VERSION -t $DOCKERHUB_USR/restaurant-$s:latest services/$s
+                            done
+                            docker build --build-arg APP_VERSION=$VERSION -t $DOCKERHUB_USR/restaurant-frontend:$VERSION -t $DOCKERHUB_USR/restaurant-frontend:latest frontend
+                            docker images | grep restaurant-
+                        '''
+                    }
+                }
+                stage('Push images') {
+                    steps {
+                        sh '''
+                            echo "$DOCKERHUB_PSW" | docker login -u "$DOCKERHUB_USR" --password-stdin
+                            for s in user-service menu-service order-service frontend; do
+                                docker push $DOCKERHUB_USR/restaurant-$s:$VERSION
+                                docker push $DOCKERHUB_USR/restaurant-$s:latest
+                            done
+                        '''
+                    }
+                    post { always { sh 'docker logout' } }
+                }
             }
         }
     }
