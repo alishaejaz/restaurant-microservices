@@ -90,4 +90,3 @@ test("health and metrics are available", async () => {
   expect((await request(app).get("/health")).body.service).toBe("user-service");
   expect((await request(app).get("/metrics")).text).toContain("http_request_duration_seconds");
 });
-test("fails on purpose", () => expect(1).toBe(2));
