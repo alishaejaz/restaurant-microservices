@@ -82,4 +82,4 @@ def test_5_admin_changes_the_order_status(driver):
     driver.get(f"{APP_URL}/admin/orders")
     status = wait(driver).until(EC.presence_of_element_located(by_testid("status-select")))
     Select(status).select_by_visible_text("Preparing")
-    text_shows(driver, "toast", "Preparing")
+    text_shows(driver, "toast", "Preparing")def test_6_fails_on_purpose(driver): driver.get(APP_URL + "/menu"); wait(driver).until(lambda d: d.find_elements(*by_testid("dish"))); assert driver.title == "Wrong title"
