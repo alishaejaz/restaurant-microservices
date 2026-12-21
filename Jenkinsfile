@@ -5,6 +5,13 @@ pipeline {
     triggers { githubPush() }
     environment { VERSION = "1.0.${env.BUILD_NUMBER}" }
 
+    parameters {
+        booleanParam(name: 'RUN_CLEANUP', defaultValue: false,
+                     description: 'Stage 8: delete the application, monitoring and images at the end of this run')
+        string(name: 'CLEANUP_DELAY_MINUTES', defaultValue: '5',
+               description: 'Minutes to wait before cleanup, to check the application and monitoring first')
+    }
+
     stages {
         stage('1. Code Fetch') {
             steps {
@@ -162,6 +169,52 @@ pipeline {
 
                     kubectl get pv
                     kubectl -n restaurant get deployments,pods,services,pvc,hpa -o wide
+                '''
+            }
+        }
+
+        stage('7. Monitoring') {
+            steps {
+                sh '''
+                    # Prometheus, kube-state-metrics and Grafana
+                    kubectl apply -f k8s/monitoring/
+
+                    # The Grafana dashboard, stored as a ConfigMap
+                    kubectl -n monitoring create configmap grafana-dashboards --from-file=k8s/monitoring/dashboards/ --dry-run=client -o yaml | kubectl apply -f -
+
+                    for d in kube-state-metrics prometheus grafana; do
+                        kubectl -n monitoring rollout status deployment/$d --timeout=300s
+                    done
+
+                    kubectl -n monitoring get deployments,pods,services -o wide
+                '''
+            }
+        }
+
+        stage('8. Cleanup') {
+            when { expression { params.RUN_CLEANUP } }
+            steps {
+                echo "Waiting ${params.CLEANUP_DELAY_MINUTES} minutes so the application and monitoring can be checked first"
+                sleep time: params.CLEANUP_DELAY_MINUTES.toInteger(), unit: 'MINUTES'
+                sh '''
+                    echo "=== Removing the Kubernetes application, monitoring and storage"
+                    kubectl delete namespace restaurant monitoring --ignore-not-found --wait=true
+                    kubectl delete pv mongodb-pv --ignore-not-found
+                    kubectl delete clusterrolebinding,clusterrole prometheus kube-state-metrics --ignore-not-found
+                    minikube ssh -- sudo rm -rf /data/restaurant-mongodb
+
+                    echo "=== Removing the application's Docker containers"
+                    docker ps -aq --filter "name=test-" | xargs -r docker rm -f
+
+                    echo "=== Removing the application's Docker images"
+                    docker images --format "{{.Repository}}:{{.Tag}}" | grep "/restaurant-" | xargs -r docker rmi -f
+                    docker image prune -f
+
+                    echo "=== What is left"
+                    kubectl get namespaces
+                    kubectl get pv
+                    docker ps -a
+                    docker images
                 '''
             }
         }
